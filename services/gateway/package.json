@@ -1,0 +1,19 @@
+{
+  "name": "@tomato/gateway",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@fastify/cors": "^10.0.1",
+    "@tomato/guardrails": "workspace:*",
+    "@tomato/providers": "workspace:*",
+    "@tomato/shared": "workspace:*",
+    "fastify": "^5.2.0"
+  }
+}
