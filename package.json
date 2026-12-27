@@ -4,6 +4,7 @@
   "private": true,
   "description": "Tomato AI Platform: Multi-service OpenAI-compatible LLM gateway, control plane, async trace pipeline, semantic cache, guardrails, prompt registry, evals, observability dashboard, refund agent, and MCP server.",
   "type": "module",
+  "packageManager": "pnpm@10.26.2",
   "engines": {
     "node": ">=22.0.0"
   },
