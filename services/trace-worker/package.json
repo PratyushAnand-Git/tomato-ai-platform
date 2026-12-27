@@ -1,0 +1,16 @@
+{
+  "name": "@tomato/trace-worker",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@tomato/shared": "workspace:*",
+    "ioredis": "^5.4.2"
+  }
+}
