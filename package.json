@@ -1,0 +1,35 @@
+{
+  "name": "tomato-ai-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tomato AI Platform: Multi-service OpenAI-compatible LLM gateway, control plane, async trace pipeline, semantic cache, guardrails, prompt registry, evals, observability dashboard, refund agent, and MCP server.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "build:ui": "pnpm --filter @tomato/admin-ui build",
+    "dev": "node scripts/dev-all.mjs",
+    "dev:gateway": "pnpm --filter @tomato/gateway dev",
+    "dev:control-plane": "pnpm --filter @tomato/control-plane dev",
+    "dev:trace-worker": "pnpm --filter @tomato/trace-worker dev",
+    "dev:eval-runner": "pnpm --filter @tomato/eval-runner dev",
+    "dev:mock-providers": "pnpm --filter @tomato/mock-providers dev",
+    "dev:ui": "pnpm --filter @tomato/admin-ui dev",
+    "seed": "tsx scripts/seed.ts",
+    "agent": "pnpm --filter @tomato/refund-agent start",
+    "mcp": "pnpm --filter @tomato/mcp-server start",
+    "test": "pnpm test:unit && pnpm test:integration",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "loadtest": "tsx tests/load/stream-benchmark.ts",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

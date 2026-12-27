@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: tomato-ai-platform
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ENABLE_EVAL_HOOKS
+        value: "true"
+      - key: ENABLE_MOCK_PROVIDERS
+        value: "false"
+      - key: DB_BACKEND
+        value: sqlite
+      - key: QUEUE_BACKEND
+        value: local
+      - key: SQLITE_PATH
+        value: /app/data/tomato.db
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: GEMINI_FAST_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: GROQ_FAST_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: USD_TO_INR
+        value: "84.5"

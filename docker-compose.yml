@@ -1,0 +1,110 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: tomato
+      POSTGRES_PASSWORD: tomato
+      POSTGRES_DB: tomato
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tomato"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  mock-providers:
+    build: .
+    command: ["node", "services/mock-providers/dist/index.js"]
+    environment:
+      MOCK_PROVIDERS_PORT: 4000
+      MOCK_PROVIDER_LATENCY_MS: 35
+    ports:
+      - "4000:4000"
+
+  gateway:
+    build: .
+    command: ["node", "services/gateway/dist/index.js"]
+    env_file:
+      - .env
+    environment:
+      GATEWAY_PORT: 3000
+      DATABASE_URL: postgres://tomato:tomato@postgres:5432/tomato
+      REDIS_URL: redis://redis:6379
+      QUEUE_BACKEND: redis
+      SQLITE_PATH: /data/tomato.db
+      MOCK_PROVIDERS_URL: http://mock-providers:4000
+      ENABLE_EVAL_HOOKS: "true"
+    ports:
+      - "3000:3000"
+    volumes:
+      - shareddb:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      mock-providers:
+        condition: service_started
+
+  control-plane:
+    build: .
+    command: ["node", "services/control-plane/dist/index.js"]
+    env_file:
+      - .env
+    environment:
+      CONTROL_PLANE_PORT: 3001
+      GATEWAY_URL: http://gateway:3000
+      SQLITE_PATH: /data/tomato.db
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgres://tomato:tomato@postgres:5432/tomato
+    ports:
+      - "3001:3001"
+    volumes:
+      - shareddb:/data
+    depends_on:
+      - gateway
+
+  trace-worker:
+    build: .
+    command: ["node", "services/trace-worker/dist/index.js"]
+    environment:
+      QUEUE_BACKEND: redis
+      REDIS_URL: redis://redis:6379
+      SQLITE_PATH: /data/tomato.db
+    volumes:
+      - shareddb:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  eval-runner:
+    build: .
+    command: ["node", "services/eval-runner/dist/index.js"]
+    environment:
+      GATEWAY_URL: http://gateway:3000
+      SQLITE_PATH: /data/tomato.db
+    volumes:
+      - shareddb:/data
+    depends_on:
+      - gateway
+
+volumes:
+  pgdata:
+  redisdata:
+  shareddb:
