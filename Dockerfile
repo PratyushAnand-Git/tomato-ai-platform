@@ -1,8 +1,8 @@
 FROM node:22-alpine AS base
 WORKDIR /app
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN corepack enable && corepack prepare pnpm@10.26.2 --activate
 
-COPY package.json pnpm-workspace.yaml tsconfig.base.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/shared/package.json packages/shared/
 COPY packages/guardrails/package.json packages/guardrails/
 COPY packages/providers/package.json packages/providers/
@@ -15,7 +15,7 @@ COPY services/mcp-server/package.json services/mcp-server/
 COPY apps/refund-agent/package.json apps/refund-agent/
 COPY apps/admin-ui/package.json apps/admin-ui/
 
-RUN pnpm install --frozen-lockfile=false
+RUN pnpm install --no-frozen-lockfile
 
 COPY . .
 RUN pnpm build
